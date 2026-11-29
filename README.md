@@ -3,9 +3,11 @@
 Nusantara Tour & Travel — Aplikasi Sistem Pariwisata & Travel
 
 UAS Praktikum Struktur Data (Semester Ganjil T.A. 2026/2027)
+
 Program Studi Ilmu Komputer, Fakultas Ilmu Komputer dan Teknologi Informasi, Universitas Sumatera Utara.
 
 Nama Kelompok: Ikan keke ma aloi aloi (katak bijer)
+
 Asisten Lab: Alya Debora Panggabean
 
 Anggota Kelompok: 
