@@ -11,16 +11,14 @@ Asisten Lab: Alya Debora Panggabean
 Anggota Kelompok: 
 1. Mutiara Yuni (251401016)
 2. M. Daffa Naufaldi Sitanggang (251401043)
-Ahmad Royhan Harahap (251401049)
-Muhammad Alan Fatagifari (251401127)
-Ridho Pandapotan Pulungan (251401142)
+3. Ahmad Royhan Harahap (251401049)
+4. Muhammad Alan Fatagifari (251401127)
+5. Ridho Pandapotan Pulungan (251401142)
 
-Deskripsi Program
-
+# Deskripsi Program
 Nusantara Tour & Travel adalah aplikasi berbasis terminal (terminal-based application) untuk agen perjalanan wisata yang membantu wisatawan maupun admin dalam mencari paket wisata, menyusun rencana perjalanan (itinerary), menghitung rute serta estimasi biaya transportasi, hingga merancang jalur shuttle bus antardestinasi secara efisien.
 
-Fitur Utama & Implementasi Struktur Data
-
+# Fitur Utama & Implementasi Struktur Data
 1. Urutkan Paket Wisata (Sorting): Mengurutkan daftar 20 paket wisata berdasarkan kategori (Alam, Kuliner, Sejarah, Hiburan) serta berdasarkan harga tiket dari yang termurah ke termahal atau sebaliknya.
 2. Pencarian Paket Berdasarkan ID Paket (Hash Table): Menyimpan seluruh data paket wisata menggunakan struktur data Hash Table berdasarkan ID Paket (201–220) untuk pencarian detail secara cepat.
 3. Pencarian Paket Berdasarkan Nama Destinasi / Kisaran Harga (Searching): Mencari paket wisata tertentu menggunakan algoritma Linear Search (berdasarkan nama destinasi) dan Binary Search (berdasarkan kisaran harga).
@@ -29,4 +27,4 @@ Fitur Utama & Implementasi Struktur Data
 6. Hitung Rute Terpendek & Biaya Transportasi (Shortest Path): Menghitung jarak rute terpendek dan estimasi biaya transportasi dari Bandara / Terminal Pusat (Titik 0) menuju titik wisata tujuan dengan tarif Rp 3.500/km.
 7. Perencanaan Jalur Shuttle Bus Wisata (Minimum Spanning Tree): Menentukan jalur koneksi minimum yang menghubungkan seluruh titik wisata (Titik 0 sampai 9) agar operasional bus keliling memiliki total jarak tempuh seminimal mungkin.
 
-Link YouTube: 
+# Link YouTube: 
