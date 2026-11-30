@@ -13,6 +13,71 @@ struct PaketWisata {
     int harga;
 };
 
+// Hash Table Paket Wisata
+class HashTablePaket {
+private:
+    static const int UKURAN = 31;
+    vector<PaketWisata> tabel[UKURAN];
+
+    int fungsiHash(int id) {
+        return id % UKURAN;
+    }
+
+public:
+    void insert(PaketWisata paket) {
+        int indeks = fungsiHash(paket.id);
+        tabel[indeks].push_back(paket);
+    }
+
+    bool search(int id, PaketWisata &hasil) {
+        int indeks = fungsiHash(id);
+
+        for (int i = 0; i < tabel[indeks].size(); i++) {
+            if (tabel[indeks][i].id == id) {
+                hasil = tabel[indeks][i];
+                return true;
+            }
+        }
+
+        return false;
+    }
+};
+
+struct Booking {
+    int idBooking;
+    vector<PaketWisata> daftarPaket;
+    long long totalHarga;
+};
+
+class HashTableBooking {
+private:
+    static const int UKURAN = 31;
+    vector<Booking> tabel[UKURAN];
+
+    int fungsiHash(int id) {
+        return id % UKURAN;
+    }
+
+public:
+    void insert(Booking booking) {
+        int indeks = fungsiHash(booking.idBooking);
+        tabel[indeks].push_back(booking);
+    }
+
+    bool search(int id, Booking &hasil) {
+        int indeks = fungsiHash(id);
+
+        for (int i = 0; i < tabel[indeks].size(); i++) {
+            if (tabel[indeks][i].idBooking == id) {
+                hasil = tabel[indeks][i];
+                return true;
+            }
+        }
+
+        return false;
+    }
+};
+
 string ubahKeHurufKecil(string teks) {
     for (int i = 0; i < teks.length(); i++) {
         teks[i] = tolower(teks[i]);
@@ -118,6 +183,202 @@ vector<PaketWisata> cariRentangHarga(vector<PaketWisata> daftar, int hargaMin, i
     return hasil;
 }
 
+// Cari Paket berdasarkan ID
+void cariPaketID(HashTablePaket &hashPaket) {
+    int id;
+    PaketWisata hasil;
+
+    cout << "\n=== CARI PAKET BERDASARKAN ID ===\n";
+    cout << "Masukkan ID Paket: ";
+    cin >> id;
+
+    if (hashPaket.search(id, hasil)) {
+        cout << "\nPaket berhasil ditemukan!\n";
+
+        cout << "----------------------------------------\n";
+        cout << "ID       : " << hasil.id << endl;
+        cout << "Nama     : " << hasil.nama << endl;
+        cout << "Kategori : " << hasil.kategori << endl;
+        cout << "Harga    : Rp " << hasil.harga << endl;
+        cout << "----------------------------------------\n";
+    } else {
+        cout << "\nPaket dengan ID " << id
+             << " tidak ditemukan.\n";
+    }
+}
+
+// Menampilkan Keranjang
+void tampilkanKeranjang(vector<PaketWisata> keranjang) {
+    if (keranjang.empty()) {
+        cout << "\nKeranjang booking masih kosong.\n";
+        return;
+    }
+
+    long long total = 0;
+
+    cout << "\n========== KERANJANG BOOKING ==========\n";
+
+    for (int i = 0; i < keranjang.size(); i++) {
+        cout << "\n" << i + 1 << ". "
+             << keranjang[i].nama << endl;
+
+        cout << "   ID       : " << keranjang[i].id << endl;
+        cout << "   Kategori : " << keranjang[i].kategori << endl;
+        cout << "   Harga    : Rp " << keranjang[i].harga << endl;
+
+        total += keranjang[i].harga;
+    }
+
+    cout << "\n---------------------------------------\n";
+    cout << "Total Harga: Rp " << total << endl;
+    cout << "=======================================\n";
+}
+
+// Menambahkan paket ke keranjang
+void tambahKeranjang(
+    HashTablePaket &hashPaket,
+    vector<PaketWisata> &keranjang
+) {
+    int id;
+    PaketWisata hasil;
+
+    cout << "\n=== TAMBAH PAKET KE KERANJANG ===\n";
+    cout << "Masukkan ID Paket: ";
+    cin >> id;
+
+    if (hashPaket.search(id, hasil)) {
+        for (int i = 0; i < keranjang.size(); i++) {
+            if (keranjang[i].id == id) {
+                cout << "\nPaket sudah ada di keranjang!\n";
+                return;
+            }
+        }
+
+        keranjang.push_back(hasil);
+
+        cout << "\nPaket berhasil ditambahkan!\n";
+        cout << "Nama  : " << hasil.nama << endl;
+        cout << "Harga : Rp " << hasil.harga << endl;
+
+    } else {
+        cout << "\nID Paket tidak ditemukan!\n";
+    }
+}
+
+// Hapus paket dari Keranjang
+void hapusKeranjang(vector<PaketWisata> &keranjang) {
+    if (keranjang.empty()) {
+        cout << "\nKeranjang masih kosong!\n";
+        return;
+    }
+
+    int id;
+    cout << "\n=== HAPUS PAKET DARI KERANJANG ===\n";
+    cout << "Masukkan ID Paket yang ingin dihapus: ";
+    cin >> id;
+
+    for (int i = 0; i < keranjang.size(); i++) {
+        if (keranjang[i].id == id) {
+
+            cout << "\nPaket " << keranjang[i].nama
+                 << " berhasil dihapus!\n";
+
+            keranjang.erase(keranjang.begin() + i);
+            return;
+        }
+    }
+
+    cout << "\nPaket tidak ditemukan dalam keranjang!\n";
+}
+
+// Checkout Pesanan di Keranjang
+void checkout(
+    vector<PaketWisata> &keranjang,
+    HashTableBooking &riwayat,
+    int &nomorBooking
+) {
+    if (keranjang.empty()) {
+        cout << "\nKeranjang kosong. Tidak dapat checkout!\n";
+        return;
+    }
+
+    Booking booking;
+
+    booking.idBooking = nomorBooking;
+    booking.daftarPaket = keranjang;
+    booking.totalHarga = 0;
+
+    for (int i = 0; i < keranjang.size(); i++) {
+        booking.totalHarga += keranjang[i].harga;
+    }
+
+    riwayat.insert(booking);
+
+    cout << "\n========== BOOKING BERHASIL ==========\n";
+    cout << "ID Booking : " << booking.idBooking << endl;
+
+    cout << "\nDaftar Paket:\n";
+
+    for (int i = 0; i < booking.daftarPaket.size(); i++) {
+        cout << i + 1 << ". "
+             << booking.daftarPaket[i].nama
+             << " - Rp "
+             << booking.daftarPaket[i].harga
+             << endl;
+    }
+
+    cout << "\nTotal Pembayaran : Rp "
+         << booking.totalHarga << endl;
+
+    cout << "======================================\n";
+
+    nomorBooking++;
+
+    keranjang.clear();
+
+    cout << "Keranjang berhasil dikosongkan.\n";
+}
+
+// Riwayat Booking
+void cariRiwayat(HashTableBooking &riwayat) {
+    int id;
+    Booking hasil;
+
+    cout << "\n=== RIWAYAT PEMESANAN ===\n";
+    cout << "Masukkan ID Booking: ";
+    cin >> id;
+
+    if (riwayat.search(id, hasil)) {
+
+        cout << "\nBooking berhasil ditemukan!\n";
+        cout << "--------------------------------------\n";
+
+        cout << "ID Booking : " << hasil.idBooking << endl;
+
+        cout << "\nDaftar Paket yang Dipesan:\n";
+
+        for (int i = 0; i < hasil.daftarPaket.size(); i++) {
+            cout << i + 1 << ". "
+                 << hasil.daftarPaket[i].nama << endl;
+
+            cout << "   ID Paket : "
+                 << hasil.daftarPaket[i].id << endl;
+
+            cout << "   Harga    : Rp "
+                 << hasil.daftarPaket[i].harga << endl;
+        }
+
+        cout << "\nTotal Pembayaran : Rp "
+             << hasil.totalHarga << endl;
+
+        cout << "--------------------------------------\n";
+
+    } else {
+        cout << "\nRiwayat booking dengan ID "
+             << id << " tidak ditemukan.\n";
+    }
+}
+
 int main() {
     vector<PaketWisata> daftarPaket = {
         {201, "Trekking Air Terjun Sipiso-piso", "Alam", 150000},
@@ -141,7 +402,18 @@ int main() {
         {219, "Taman Hiburan Malam & Bianglala", "Hiburan", 80000},
         {220, "Wahana Outbound & Flying Fox", "Hiburan", 160000}
     };
+// Membuat Hash Table Paket Wisata
+HashTablePaket hashPaket;
+for (int i = 0; i < daftarPaket.size(); i++) {
+    hashPaket.insert(daftarPaket[i]);
+    }
 
+//Inisialisasi Keranjang dan Riwayat
+vector<PaketWisata> keranjang;
+HashTableBooking riwayat;
+int nomorBooking = 1001;
+
+// Menu Utama
     int pilihan;
     do {
         cout << "\n=== NUSANTARA TOUR & TRAVEL ===\n";
@@ -150,6 +422,12 @@ int main() {
         cout << "3. Urutkan Berdasarkan Kategori & Harga\n";
         cout << "4. Cari Berdasarkan Nama Destinasi\n";
         cout << "5. Cari Berdasarkan Rentang Harga\n";
+        cout << "6. Cari Paket Berdasarkan ID\n";
+        cout << "7. Tambah Paket ke Keranjang\n";
+        cout << "8. Hapus Paket dari Keranjang\n";
+        cout << "9. Lihat Keranjang Booking\n";
+        cout << "10. Checkout / Konfirmasi Booking\n";
+        cout << "11. Cari Riwayat Booking\n";
         cout << "0. Keluar\n";
         cout << "Pilih menu: ";
         cin >> pilihan;
@@ -197,7 +475,30 @@ int main() {
 
             vector<PaketWisata> hasil = cariRentangHarga(daftarPaket, minHarga, maxHarga);
             tampilkanPaket(hasil);
-        } 
+        }
+        else if (pilihan == 6) {
+            cariPaketID(hashPaket);
+        }
+
+        else if (pilihan == 7) {
+            tambahKeranjang(hashPaket, keranjang);
+        }
+
+        else if (pilihan == 8) {
+            hapusKeranjang(keranjang);
+        }
+
+        else if (pilihan == 9) {
+            tampilkanKeranjang(keranjang);
+        }
+
+        else if (pilihan == 10) {
+            checkout(keranjang, riwayat, nomorBooking);
+        }
+
+        else if (pilihan == 11) {
+            cariRiwayat(riwayat);
+        }
         else if (pilihan == 0) {
             cout << "Program selesai.\n";
         } 
