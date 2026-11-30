@@ -379,6 +379,201 @@ void cariRiwayat(HashTableBooking &riwayat) {
     }
 }
 
+// ============================================================
+// FITUR 5: Simulasi Rekomendasi Urutan Kunjungan Wisata
+// Traversal Graf (BFS & DFS) mulai dari Bandara/Terminal Pusat (Titik 0)
+// ============================================================
+struct Sisi {
+    int tujuan;
+    int jarak;   // dalam km
+};
+
+class GrafWisata {
+private:
+    static const int JUMLAH_TITIK = 10;
+    vector<Sisi> adj[JUMLAH_TITIK];   // adjacency list
+
+public:
+    GrafWisata() {
+        // Graf tak berarah sesuai gambar pada soal (Titik 0 - 9)
+        tambahSisi(0, 1, 5);
+        tambahSisi(0, 2, 3);
+        tambahSisi(0, 4, 7);
+        tambahSisi(1, 3, 4);
+        tambahSisi(1, 5, 6);
+        tambahSisi(2, 4, 2);
+        tambahSisi(2, 6, 9);
+        tambahSisi(3, 5, 3);
+        tambahSisi(3, 7, 8);
+        tambahSisi(4, 6, 5);
+        tambahSisi(4, 8, 6);
+        tambahSisi(5, 7, 4);
+        tambahSisi(5, 9, 7);
+        tambahSisi(6, 8, 3);
+        tambahSisi(7, 9, 2);
+        tambahSisi(8, 9, 5);
+    }
+
+    void tambahSisi(int a, int b, int jarak) {
+        adj[a].push_back({b, jarak});
+        adj[b].push_back({a, jarak});
+    }
+
+    void tampilkanGraf() {
+        cout << "\n--- Daftar Koneksi Antar Titik Wisata (jarak dalam km) ---\n";
+        for (int i = 0; i < JUMLAH_TITIK; i++) {
+            cout << "Titik " << i << " : ";
+            for (int j = 0; j < adj[i].size(); j++) {
+                cout << adj[i][j].tujuan << "(" << adj[i][j].jarak << " km)";
+                if (j < adj[i].size() - 1) cout << ", ";
+            }
+            cout << endl;
+        }
+    }
+
+    // BFS: tetangga diurutkan dari lokasi TERDEKAT (jarak kecil) per tahap
+    void bfs(int awal) {
+        bool dikunjungi[JUMLAH_TITIK] = {false};
+        int level[JUMLAH_TITIK];
+        int asal[JUMLAH_TITIK];
+        vector<int> antrian;      // queue manual (array + indeks depan)
+        int depan = 0;
+        vector<int> urutan;
+
+        for (int i = 0; i < JUMLAH_TITIK; i++) {
+            level[i] = -1;
+            asal[i] = -1;
+        }
+
+        dikunjungi[awal] = true;
+        level[awal] = 0;
+        antrian.push_back(awal);
+
+        cout << "\n=== BFS (Berdasarkan Lokasi Terdekat per Tahap) ===\n";
+
+        while (depan < antrian.size()) {
+            int sekarang = antrian[depan];
+            depan++;
+            urutan.push_back(sekarang);
+
+            // salin lalu urutkan tetangga dari jarak terdekat
+            vector<Sisi> tetangga = adj[sekarang];
+            for (int i = 0; i < (int)tetangga.size() - 1; i++) {
+                for (int j = 0; j < (int)tetangga.size() - i - 1; j++) {
+                    if (tetangga[j].jarak > tetangga[j + 1].jarak ||
+                        (tetangga[j].jarak == tetangga[j + 1].jarak &&
+                         tetangga[j].tujuan > tetangga[j + 1].tujuan)) {
+                        swap(tetangga[j], tetangga[j + 1]);
+                    }
+                }
+            }
+
+            for (int i = 0; i < tetangga.size(); i++) {
+                int next = tetangga[i].tujuan;
+                if (!dikunjungi[next]) {
+                    dikunjungi[next] = true;
+                    level[next] = level[sekarang] + 1;
+                    asal[next] = sekarang;
+                    antrian.push_back(next);
+                }
+            }
+        }
+
+        // Tampilkan per tahap (level)
+        int maxLevel = 0;
+        for (int i = 0; i < JUMLAH_TITIK; i++) {
+            if (level[i] > maxLevel) maxLevel = level[i];
+        }
+
+        for (int l = 0; l <= maxLevel; l++) {
+            cout << "Tahap " << l << " : ";
+            bool pertama = true;
+            for (int i = 0; i < urutan.size(); i++) {
+                if (level[urutan[i]] == l) {
+                    if (!pertama) cout << ", ";
+                    cout << urutan[i];
+                    if (asal[urutan[i]] != -1) cout << " (dari " << asal[urutan[i]] << ")";
+                    pertama = false;
+                }
+            }
+            cout << endl;
+        }
+
+        cout << "\nUrutan kunjungan BFS : ";
+        for (int i = 0; i < urutan.size(); i++) {
+            cout << urutan[i];
+            if (i < urutan.size() - 1) cout << " -> ";
+        }
+        cout << endl;
+    }
+
+    // DFS rekursif: eksplorasi rute sedalam mungkin, tetangga diurutkan nomor titik terkecil
+    void dfsRekursif(int sekarang, bool dikunjungi[], vector<int> &urutan, int kedalaman) {
+        dikunjungi[sekarang] = true;
+        urutan.push_back(sekarang);
+
+        cout << "  ";
+        for (int i = 0; i < kedalaman; i++) cout << "  ";
+        cout << "Titik " << sekarang << " (kedalaman " << kedalaman << ")\n";
+
+        vector<Sisi> tetangga = adj[sekarang];
+        for (int i = 0; i < (int)tetangga.size() - 1; i++) {
+            for (int j = 0; j < (int)tetangga.size() - i - 1; j++) {
+                if (tetangga[j].tujuan > tetangga[j + 1].tujuan) {
+                    swap(tetangga[j], tetangga[j + 1]);
+                }
+            }
+        }
+
+        for (int i = 0; i < tetangga.size(); i++) {
+            if (!dikunjungi[tetangga[i].tujuan]) {
+                dfsRekursif(tetangga[i].tujuan, dikunjungi, urutan, kedalaman + 1);
+            }
+        }
+    }
+
+    void dfs(int awal) {
+        bool dikunjungi[JUMLAH_TITIK] = {false};
+        vector<int> urutan;
+
+        cout << "\n=== DFS (Eksplorasi Rute Mendalam) ===\n";
+        cout << "Jejak penelusuran (indentasi = kedalaman):\n";
+        dfsRekursif(awal, dikunjungi, urutan, 0);
+
+        cout << "\nUrutan kunjungan DFS : ";
+        for (int i = 0; i < urutan.size(); i++) {
+            cout << urutan[i];
+            if (i < urutan.size() - 1) cout << " -> ";
+        }
+        cout << endl;
+    }
+};
+
+// Menu simulasi penelusuran titik wisata
+void simulasiTraversal(GrafWisata &graf) {
+    int pilih;
+    cout << "\n=== SIMULASI REKOMENDASI URUTAN KUNJUNGAN WISATA ===\n";
+    cout << "Titik awal: Bandara / Terminal Pusat (Titik 0)\n";
+    graf.tampilkanGraf();
+
+    cout << "\n1. BFS (lokasi terdekat per tahap)\n";
+    cout << "2. DFS (eksplorasi rute mendalam)\n";
+    cout << "3. Tampilkan Keduanya\n";
+    cout << "Pilih metode: ";
+    cin >> pilih;
+
+    if (pilih == 1) {
+        graf.bfs(0);
+    } else if (pilih == 2) {
+        graf.dfs(0);
+    } else if (pilih == 3) {
+        graf.bfs(0);
+        graf.dfs(0);
+    } else {
+        cout << "Pilihan tidak valid.\n";
+    }
+}
+
 int main() {
     vector<PaketWisata> daftarPaket = {
         {201, "Trekking Air Terjun Sipiso-piso", "Alam", 150000},
@@ -413,6 +608,9 @@ vector<PaketWisata> keranjang;
 HashTableBooking riwayat;
 int nomorBooking = 1001;
 
+// Inisialisasi Graf Titik Wisata
+GrafWisata grafWisata;
+
 // Menu Utama
     int pilihan;
     do {
@@ -428,6 +626,7 @@ int nomorBooking = 1001;
         cout << "9. Lihat Keranjang Booking\n";
         cout << "10. Checkout / Konfirmasi Booking\n";
         cout << "11. Cari Riwayat Booking\n";
+        cout << "12. Simulasi Urutan Kunjungan Wisata (BFS & DFS)\n";
         cout << "0. Keluar\n";
         cout << "Pilih menu: ";
         cin >> pilihan;
@@ -498,6 +697,9 @@ int nomorBooking = 1001;
 
         else if (pilihan == 11) {
             cariRiwayat(riwayat);
+        }
+        else if (pilihan == 12) {
+            simulasiTraversal(grafWisata);
         }
         else if (pilihan == 0) {
             cout << "Program selesai.\n";
