@@ -547,6 +547,75 @@ public:
         }
         cout << endl;
     }
+
+    // FITUR 6: Rute terpendek pakai Dijkstra, selalu mulai dari titik 0
+    void dijkstra(int tujuan) {
+        int jarak[JUMLAH_TITIK];    // jarak terpendek dari titik 0 ke tiap titik
+        bool sudah[JUMLAH_TITIK];   // titik yang sudah selesai diproses
+        int asal[JUMLAH_TITIK];     // nyimpen lewat mana, biar rutenya bisa dicetak
+        int tarif = 3500;           // tarif per km (Nusantara Tour & Travel)
+
+        for (int i = 0; i < JUMLAH_TITIK; i++) {
+            jarak[i] = 9999;        // angka besar, artinya belum ketemu jalannya
+            sudah[i] = false;
+            asal[i] = -1;
+        }
+        jarak[0] = 0;
+
+        for (int k = 0; k < JUMLAH_TITIK; k++) {
+            // cari titik belum diproses yang jaraknya paling kecil
+            int u = -1;
+            for (int i = 0; i < JUMLAH_TITIK; i++) {
+                if (sudah[i] == false) {
+                    if (u == -1 || jarak[i] < jarak[u]) {
+                        u = i;
+                    }
+                }
+            }
+
+            if (u == -1 || jarak[u] == 9999) break;
+            sudah[u] = true;
+
+            // cek tetangga u, kalau lewat u lebih dekat maka diupdate
+            for (int j = 0; j < adj[u].size(); j++) {
+                int v = adj[u][j].tujuan;
+                int w = adj[u][j].jarak;
+                if (jarak[u] + w < jarak[v]) {
+                    jarak[v] = jarak[u] + w;
+                    asal[v] = u;
+                }
+            }
+        }
+
+        cout << "\n=== RUTE TERPENDEK (DIJKSTRA) ===\n";
+        cout << "Dari titik 0 ke titik " << tujuan << endl;
+
+        if (jarak[tujuan] == 9999) {
+            cout << "Titik " << tujuan << " tidak bisa dijangkau.\n";
+            return;
+        }
+
+        // rute dicatat dari tujuan mundur ke titik 0, jadi dicetaknya dari belakang
+        int rute[JUMLAH_TITIK];
+        int jumlah = 0;
+        int x = tujuan;
+        while (x != -1) {
+            rute[jumlah] = x;
+            jumlah++;
+            x = asal[x];
+        }
+
+        cout << "\nRute terpendek : ";
+        for (int i = jumlah - 1; i >= 0; i--) {
+            cout << rute[i];
+            if (i > 0) cout << " -> ";
+        }
+        cout << endl;
+
+        cout << "Total jarak    : " << jarak[tujuan] << " km" << endl;
+        cout << "Tarif per km   : Rp " << tarif << endl;
+        cout << "Total ongkos   : Rp " << jarak[tujuan] * tarif << endl;
+    }
 };
 
 // Menu simulasi penelusuran titik wisata
@@ -571,6 +640,25 @@ void simulasiTraversal(GrafWisata &graf) {
         graf.dfs(0);
     } else {
         cout << "Pilihan tidak valid.\n";
+    }
+}
+
+// Menu rute terpendek (Dijkstra)
+void simulasiRuteTerpendek(GrafWisata &graf) {
+    int tujuan;
+    cout << "\n=== RUTE TERPENDEK & ONGKOS PERJALANAN ===\n";
+    cout << "Titik awal: Bandara / Terminal Pusat (Titik 0)\n";
+    graf.tampilkanGraf();
+
+    cout << "\nMau ke titik berapa (0-9)? ";
+    cin >> tujuan;
+
+    if (cin.fail() || tujuan < 0 || tujuan > 9) {
+        cin.clear();
+        cin.ignore(1000, '\n');
+        cout << "Titik tidak ada, pilih 0 sampai 9 ya.\n";
+    } else {
+        graf.dijkstra(tujuan);
     }
 }
 
@@ -627,6 +715,7 @@ GrafWisata grafWisata;
         cout << "10. Checkout / Konfirmasi Booking\n";
         cout << "11. Cari Riwayat Booking\n";
         cout << "12. Simulasi Urutan Kunjungan Wisata (BFS & DFS)\n";
+        cout << "13. Rute Terpendek & Ongkos Perjalanan (Dijkstra)\n";
         cout << "0. Keluar\n";
         cout << "Pilih menu: ";
         cin >> pilihan;
@@ -700,6 +789,9 @@ GrafWisata grafWisata;
         }
         else if (pilihan == 12) {
             simulasiTraversal(grafWisata);
+        }
+        else if (pilihan == 13) {
+            simulasiRuteTerpendek(grafWisata);
         }
         else if (pilihan == 0) {
             cout << "Program selesai.\n";
