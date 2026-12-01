@@ -388,6 +388,13 @@ struct Sisi {
     int jarak;   // dalam km
 };
 
+// [FITUR 7 - MST] struct untuk menyimpan sisi lengkap (asal, tujuan, jarak)
+struct SisiLengkap {
+    int a;
+    int b;
+    int jarak;
+};
+
 class GrafWisata {
 private:
     static const int JUMLAH_TITIK = 10;
@@ -616,6 +623,81 @@ public:
         cout << "Tarif per km   : Rp " << tarif << endl;
         cout << "Total ongkos   : Rp " << jarak[tujuan] * tarif << endl;
     }
+
+    // ============================================================
+    // FITUR 7: Minimum Spanning Tree (Kruskal) - Jalur Shuttle Bus
+    // ============================================================
+
+    // Union-Find: cari "ketua" dari kelompok titik x
+    int cariInduk(int induk[], int x) {
+        while (induk[x] != x) {
+            induk[x] = induk[induk[x]];   // path compression
+            x = induk[x];
+        }
+        return x;
+    }
+
+    void kruskal() {
+        // 1. kumpulkan semua sisi (a < b supaya tidak dobel, graf tak berarah)
+        vector<SisiLengkap> semuaSisi;
+        for (int i = 0; i < JUMLAH_TITIK; i++) {
+            for (int j = 0; j < adj[i].size(); j++) {
+                if (i < adj[i][j].tujuan) {
+                    semuaSisi.push_back({i, adj[i][j].tujuan, adj[i][j].jarak});
+                }
+            }
+        }
+
+        // 2. urutkan dari jarak terkecil (bubble sort, tie-break nomor titik)
+        int n = semuaSisi.size();
+        for (int i = 0; i < n - 1; i++) {
+            for (int j = 0; j < n - i - 1; j++) {
+                if (semuaSisi[j].jarak > semuaSisi[j + 1].jarak ||
+                    (semuaSisi[j].jarak == semuaSisi[j + 1].jarak &&
+                     (semuaSisi[j].a > semuaSisi[j + 1].a ||
+                      (semuaSisi[j].a == semuaSisi[j + 1].a &&
+                       semuaSisi[j].b > semuaSisi[j + 1].b)))) {
+                    swap(semuaSisi[j], semuaSisi[j + 1]);
+                }
+            }
+        }
+
+        // 3. Union-Find: awalnya tiap titik jadi kelompok sendiri
+        int induk[JUMLAH_TITIK];
+        for (int i = 0; i < JUMLAH_TITIK; i++) induk[i] = i;
+
+        cout << "\n=== JALUR SHUTTLE BUS MINIMUM (KRUSKAL) ===\n";
+        cout << "Proses pemilihan sisi (urut dari terpendek):\n";
+
+        vector<SisiLengkap> hasil;
+        int totalJarak = 0;
+
+        for (int i = 0; i < n; i++) {
+            int ra = cariInduk(induk, semuaSisi[i].a);
+            int rb = cariInduk(induk, semuaSisi[i].b);
+
+            cout << "  (" << semuaSisi[i].a << " - " << semuaSisi[i].b
+                 << ", " << semuaSisi[i].jarak << " km) : ";
+
+            if (ra != rb) {
+                induk[ra] = rb;   // gabungkan dua kelompok
+                hasil.push_back(semuaSisi[i]);
+                totalJarak += semuaSisi[i].jarak;
+                cout << "DIPILIH\n";
+            } else {
+                cout << "ditolak (membentuk siklus)\n";
+            }
+
+            if (hasil.size() == JUMLAH_TITIK - 1) break;   // MST sudah lengkap
+        }
+
+        cout << "\nJalur shuttle bus yang dipilih:\n";
+        for (int i = 0; i < hasil.size(); i++) {
+            cout << i + 1 << ". Titik " << hasil[i].a << " <-> Titik "
+                 << hasil[i].b << " : " << hasil[i].jarak << " km\n";
+        }
+        cout << "\nTotal jarak tempuh minimum : " << totalJarak << " km\n";
+    }
 };
 
 // Menu simulasi penelusuran titik wisata
@@ -660,6 +742,13 @@ void simulasiRuteTerpendek(GrafWisata &graf) {
     } else {
         graf.dijkstra(tujuan);
     }
+}
+
+// Menu jalur shuttle bus (MST)
+void simulasiMST(GrafWisata &graf) {
+    cout << "\n=== PERENCANAAN JALUR SHUTTLE BUS WISATA ===\n";
+    graf.tampilkanGraf();
+    graf.kruskal();
 }
 
 int main() {
@@ -716,6 +805,7 @@ GrafWisata grafWisata;
         cout << "11. Cari Riwayat Booking\n";
         cout << "12. Simulasi Urutan Kunjungan Wisata (BFS & DFS)\n";
         cout << "13. Rute Terpendek & Ongkos Perjalanan (Dijkstra)\n";
+        cout << "14. Jalur Shuttle Bus Minimum (MST)\n";
         cout << "0. Keluar\n";
         cout << "Pilih menu: ";
         cin >> pilihan;
@@ -792,6 +882,9 @@ GrafWisata grafWisata;
         }
         else if (pilihan == 13) {
             simulasiRuteTerpendek(grafWisata);
+        }
+        else if (pilihan == 14) {
+            simulasiMST(grafWisata);
         }
         else if (pilihan == 0) {
             cout << "Program selesai.\n";
